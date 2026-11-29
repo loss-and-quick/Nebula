@@ -15,6 +15,7 @@ Item {
 
     required property Item launcher
     readonly property Item appView: nav
+    readonly property bool supportsSections: true
 
     property string filter: "all"
     property int chipIndex: -1
@@ -387,8 +388,22 @@ Item {
                                 items.push(it);
                         }
                     }
-                    if (items.length > 0)
+                    if (items.length > 0) {
                         outRows = outRows.concat(root.group(items, secTitle, { name: secTitle, index: i, isCustom: true }));
+                    } else {
+                        outRows = outRows.concat([{
+                                kind: "empty-section",
+                                title: "No apps yet",
+                                sub: "Right-click an app and pick this section",
+                                header: secTitle,
+                                first: true,
+                                last: true,
+                                sectionName: secTitle,
+                                sectionIndex: i,
+                                isCustomSection: true,
+                                symbol: "folder_open"
+                            }]);
+                    }
                 }
             }
             return outRows;
@@ -462,6 +477,8 @@ Item {
                 fn();
                 return;
             }
+        case "empty-section":
+            return;
         case "web":
             {
                 const url = "https://duckduckgo.com/?q=" + encodeURIComponent(l.query.trim());
@@ -634,30 +651,31 @@ Item {
                     Rectangle {
                         id: addSectionBtn
                         visible: !root.searching
-                        Layout.preferredHeight: 34
-                        Layout.preferredWidth: addSectionLabel.implicitWidth + 56
-                        radius: 17
-                        color: Colors.surfaceContainerHigh
-                        Behavior on color {
-                            EffectsColorAnim {}
-                        }
+                        width: list.width
+                        height: 36
+                        radius: 12
+                        color: "transparent"
 
-                        RowLayout {
-                            anchors.centerIn: parent
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
                             spacing: 8
+
                             MaterialIconSymbol {
-                                Layout.alignment: Qt.AlignVCenter
-                                content: "add"
-                                iconSize: 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                content: "create_new_folder"
+                                iconSize: 18
                                 customColor: Colors.primary
                             }
+
                             CustomText {
                                 id: addSectionLabel
-                                Layout.alignment: Qt.AlignVCenter
-                                content: "Add Section"
+                                anchors.verticalCenter: parent.verticalCenter
+                                content: "New section"
                                 size: 12
-                                weight: 500
-                                customColor: Colors.outline
+                                weight: 600
+                                customColor: Colors.primary
                             }
                         }
 
@@ -1153,6 +1171,7 @@ Item {
 
                             Rectangle {
                                 id: row
+                                readonly property bool placeholder: entry.modelData.kind === "empty-section"
                                 visible: entry.modelData.top !== true
                                 width: parent.width
                                 height: visible ? 58 : 0
@@ -1160,9 +1179,9 @@ Item {
                                 topRightRadius: entry.modelData.first ? 18 : 6
                                 bottomLeftRadius: entry.modelData.last ? 18 : 6
                                 bottomRightRadius: entry.modelData.last ? 18 : 6
-                                color: entry.active ? Colors.primaryContainer : Colors.surfaceContainerHigh
-                                border.width: entry.active ? 1.5 : 0
-                                border.color: Colors.primary
+                                color: row.placeholder ? (entry.active ? Qt.alpha(Colors.primary, 0.06) : "transparent") : entry.active ? Colors.primaryContainer : Colors.surfaceContainerHigh
+                                border.width: row.placeholder ? 1 : entry.active ? 1.5 : 0
+                                border.color: entry.active && !row.placeholder ? Colors.primary : Qt.alpha(Colors.outline, 0.4)
                                 Behavior on color {
                                     EffectsColorAnim {
                                         speed: "fast"
@@ -1171,6 +1190,7 @@ Item {
 
                                 RippleEffect {
                                     anchors.fill: parent
+                                    enabled: !row.placeholder
                                     topLeftRadius: row.topLeftRadius
                                     topRightRadius: row.topRightRadius
                                     bottomLeftRadius: row.bottomLeftRadius
@@ -1324,6 +1344,19 @@ Item {
                 CustomText {
                     anchors.verticalCenter: parent.verticalCenter
                     content: "Filter"
+                    size: 12
+                    customColor: Colors.surfaceVariantText
+                }
+            }
+            Row {
+                spacing: 6
+                visible: root.width >= 560 && !root.searching
+                LauncherKey {
+                    label: "Ctrl+N"
+                }
+                CustomText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    content: "New section"
                     size: 12
                     customColor: Colors.surfaceVariantText
                 }

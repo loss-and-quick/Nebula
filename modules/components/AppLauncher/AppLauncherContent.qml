@@ -39,6 +39,7 @@ Item {
     property Item searchField: null
     property Item modeView: null
     readonly property Item styleItem: styleLoader.item
+    readonly property bool sectionsSupported: appLauncher.styleItem ? appLauncher.styleItem.supportsSections === true : false
     readonly property var appView: appLauncher.styleItem ? appLauncher.styleItem.appView : null
     readonly property var activeView: appLauncher.isApps ? appLauncher.appView : appLauncher.modeView
 
@@ -51,7 +52,21 @@ Item {
     property string sectionDialogName: ""        // current text in the field
     property var sectionDialogApp: null          // app to add when creating
 
-    readonly property bool sectionDialogReady: sectionDialogField.text.trim().length > 0
+    readonly property string sectionDialogTyped: sectionDialogField.text.trim()
+    readonly property bool sectionDialogDuplicate: {
+        if (sectionDialogTyped === "")
+            return false;
+        const keep = sectionDialogMode === "rename" ? sectionDialogTarget : "";
+        return (SettingsConfig.launcher?.sections ?? []).some(sec => appLauncher._sectionMatches(sec, sectionDialogTyped) && !appLauncher._sectionMatches(sec, keep));
+    }
+    readonly property bool sectionDialogReady: sectionDialogTyped.length > 0 && !sectionDialogDuplicate
+    readonly property string sectionDialogHint: {
+        if (sectionDialogTyped === "")
+            return sectionDialogMode === "rename" ? "Type a new name to enable Rename" : "Type a name to enable Create";
+        if (sectionDialogDuplicate)
+            return "A section with this name already exists";
+        return "";
+    }
 
     readonly property var _categoryMap: ({
             "AudioVideo": "Media",
@@ -172,15 +187,32 @@ Item {
         const out = [];
         for (const sec of (SettingsConfig.launcher?.sections ?? [])) {
             if (typeof sec === "object" && sec !== null)
-                out.push(sec);
+                out.push(Object.assign({}, sec, {
+                    name: appLauncher._sectionTitle(sec)
+                }));
         }
         return out;
     }
 
+    function _sectionTitle(sec) {
+        if (typeof sec !== "object" || sec === null)
+            return "";
+        const name = String(sec.name ?? "").trim();
+        if (name !== "")
+            return name;
+        const title = String(sec.title ?? "").trim();
+        return title !== "" ? title : "Section";
+    }
+
+    function _sectionMatches(sec, name) {
+        const needle = String(name ?? "").trim().toLowerCase();
+        if (needle === "")
+            return false;
+        return appLauncher._sectionTitle(sec).toLowerCase() === needle;
+    }
+
     function sectionByName(name) {
-        return (SettingsConfig.launcher?.sections ?? []).find(
-            sec => typeof sec === "object" && sec !== null && sec.name === name
-        ) ?? null;
+        return (SettingsConfig.launcher?.sections ?? []).find(sec => appLauncher._sectionMatches(sec, name)) ?? null;
     }
 
     function sectionOfApp(app) {
@@ -194,10 +226,11 @@ Item {
             return [];
         const out = [];
         for (const sec of (SettingsConfig.launcher?.sections ?? [])) {
-            if (typeof sec === "object" && sec !== null) {
-                const items = sec.items ?? sec.apps ?? [];
-                if (items.includes(id))
-                    out.push(sec.name);
+            const items = sec?.items ?? sec?.apps ?? [];
+            if (typeof sec === "object" && sec !== null && items.includes(id)) {
+                const title = appLauncher._sectionTitle(sec);
+                if (title !== "")
+                    out.push(title);
             }
         }
         return out;
@@ -214,7 +247,7 @@ Item {
             return;
         const id = app.id;
         const sections = Array.prototype.slice.call(SettingsConfig.launcher?.sections ?? []);
-        const idx = sections.findIndex(sec => typeof sec === "object" && sec !== null && sec.name === sectionName);
+        const idx = sections.findIndex(sec => appLauncher._sectionMatches(sec, sectionName));
         if (idx < 0) {
             sections.push({ name: sectionName, items: [id] });
         } else {
@@ -232,7 +265,7 @@ Item {
             return;
         const id = app.id;
         const sections = Array.prototype.slice.call(SettingsConfig.launcher?.sections ?? []);
-        const idx = sections.findIndex(sec => typeof sec === "object" && sec !== null && sec.name === sectionName);
+        const idx = sections.findIndex(sec => appLauncher._sectionMatches(sec, sectionName));
         if (idx < 0)
             return;
         const items = Array.prototype.slice.call(sections[idx].items ?? sections[idx].apps ?? []);
@@ -245,7 +278,7 @@ Item {
         if (trimmed === "")
             return;
         const sections = Array.prototype.slice.call(SettingsConfig.launcher?.sections ?? []);
-        const exists = sections.some(sec => typeof sec === "object" && sec !== null && sec.name === trimmed);
+        const exists = sections.some(sec => appLauncher._sectionMatches(sec, trimmed));
         if (!exists)
             sections.push({ name: trimmed, items: [] });
         _writeSections(sections);
@@ -253,12 +286,12 @@ Item {
 
     function removeSection(sectionName) {
         const sections = Array.prototype.slice.call(SettingsConfig.launcher?.sections ?? []);
-        _writeSections(sections.filter(sec => !(typeof sec === "object" && sec !== null && sec.name === sectionName)));
+        _writeSections(sections.filter(sec => !appLauncher._sectionMatches(sec, sectionName)));
     }
 
     function moveSection(sectionName, delta) {
         const sections = Array.prototype.slice.call(SettingsConfig.launcher?.sections ?? []);
-        const idx = sections.findIndex(sec => typeof sec === "object" && sec !== null && sec.name === sectionName);
+        const idx = sections.findIndex(sec => appLauncher._sectionMatches(sec, sectionName));
         if (idx < 0)
             return;
         const to = idx + delta;
@@ -274,8 +307,10 @@ Item {
         if (trimmed === "")
             return;
         const sections = Array.prototype.slice.call(SettingsConfig.launcher?.sections ?? []);
-        const idx = sections.findIndex(sec => typeof sec === "object" && sec !== null && sec.name === sectionName);
+        const idx = sections.findIndex(sec => appLauncher._sectionMatches(sec, sectionName));
         if (idx < 0)
+            return;
+        if (sections.some((sec, i) => i !== idx && appLauncher._sectionMatches(sec, trimmed)))
             return;
         sections[idx] = Object.assign({}, sections[idx], { name: trimmed });
         _writeSections(sections);
@@ -406,6 +441,11 @@ Item {
         }
         if (event.key === Qt.Key_Backspace && appLauncher.searchField && appLauncher.searchField.cursorPosition === 0 && !appLauncher.isApps) {
             appLauncher.setQuery("");
+            event.accepted = true;
+            return;
+        }
+        if (appLauncher.sectionsSupported && appLauncher.isApps && !appLauncher.searching && event.key === Qt.Key_N && (event.modifiers & Qt.ControlModifier)) {
+            appLauncher.openSectionDialog("create", "", null);
             event.accepted = true;
             return;
         }
@@ -560,6 +600,8 @@ Item {
             z: 10
             clip: true
 
+            Keys.onEscapePressed: appLauncher.closeSectionDialog()
+
             Rectangle {
                 id: sectionDialogScrim
                 anchors.fill: parent
@@ -597,6 +639,7 @@ Item {
                     anchors.right: parent.right
                     anchors.leftMargin: 20
                     anchors.rightMargin: 20
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 14
 
                     CustomText {
@@ -612,7 +655,7 @@ Item {
                         radius: 14
                         color: Colors.surfaceContainerHighest
                         border.width: 2
-                        border.color: sectionDialogField.activeFocus ? Colors.primary : Qt.alpha(Colors.primary, 0)
+                        border.color: appLauncher.sectionDialogDuplicate ? Colors.error : sectionDialogField.activeFocus ? Colors.primary : Qt.alpha(Colors.primary, 0)
                         Behavior on border.color {
                             EffectsColorAnim {}
                         }
@@ -634,7 +677,26 @@ Item {
                             selectedTextColor: Colors.surfaceText
                             verticalAlignment: TextInput.AlignVCenter
                             onAccepted: appLauncher.sectionDialogSubmit()
-                            Keys.onEscapePressed: appLauncher.closeSectionDialog()
+                        }
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: sectionDialogHintMetrics.height
+
+                        FontMetrics {
+                            id: sectionDialogHintMetrics
+                            font: sectionDialogHintLabel.font
+                        }
+
+                        CustomText {
+                            id: sectionDialogHintLabel
+                            width: parent.width
+                            anchors.verticalCenter: parent.verticalCenter
+                            content: appLauncher.sectionDialogHint
+                            size: 11
+                            weight: 500
+                            customColor: appLauncher.sectionDialogDuplicate ? Colors.error : Colors.outline
                         }
                     }
 
@@ -646,53 +708,17 @@ Item {
                             Layout.fillWidth: true
                         }
 
-                        Rectangle {
-                            Layout.preferredHeight: 40
-                            Layout.preferredWidth: cancelLabel.implicitWidth + 36
-                            radius: 20
-                            color: "transparent"
-
-                            CustomText {
-                                id: cancelLabel
-                                anchors.centerIn: parent
-                                content: "Cancel"
-                                size: 13
-                                weight: 700
-                                customColor: Colors.primary
-                            }
-
-                            RippleEffect {
-                                anchors.fill: parent
-                                radius: parent.radius
-                                onClicked: appLauncher.closeSectionDialog()
-                            }
+                        M3Button {
+                            variant: "text"
+                            label: "Cancel"
+                            onClicked: appLauncher.closeSectionDialog()
                         }
 
-                        Rectangle {
-                            Layout.preferredHeight: 40
-                            Layout.preferredWidth: submitLabel.implicitWidth + 44
-                            radius: 20
-                            color: appLauncher.sectionDialogReady ? Colors.primary : Colors.surfaceContainerHighest
-                            Behavior on color {
-                                EffectsColorAnim {}
-                            }
-
-                            CustomText {
-                                id: submitLabel
-                                anchors.centerIn: parent
-                                content: appLauncher.sectionDialogMode === "rename" ? "Rename" : "Create"
-                                size: 13
-                                weight: 700
-                                customColor: appLauncher.sectionDialogReady ? Colors.primaryText : Colors.outline
-                            }
-
-                            RippleEffect {
-                                anchors.fill: parent
-                                radius: parent.radius
-                                hoverColor: Qt.alpha(Colors.primaryText, 0.1)
-                                rippleColor: Qt.alpha(Colors.primaryText, 0.2)
-                                onClicked: appLauncher.sectionDialogSubmit()
-                            }
+                        M3Button {
+                            variant: "filled"
+                            label: appLauncher.sectionDialogMode === "rename" ? "Rename" : "Create"
+                            enabledButton: appLauncher.sectionDialogReady
+                            onClicked: appLauncher.sectionDialogSubmit()
                         }
                     }
                 }
@@ -995,7 +1021,8 @@ Item {
                     // New section
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 42
+                        implicitHeight: appLauncher.sectionsSupported ? 42 : 0
+                        visible: appLauncher.sectionsSupported
                         color: "transparent"
 
                         RowLayout {

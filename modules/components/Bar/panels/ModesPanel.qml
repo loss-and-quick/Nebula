@@ -252,26 +252,9 @@ Flickable {
                 Layout.fillWidth: true
             }
 
-            Rectangle {
-                Layout.preferredHeight: 40
-                Layout.preferredWidth: doneLabel.implicitWidth + 40
-                radius: 20
-                color: Colors.primary
-
-                CustomText {
-                    id: doneLabel
-                    anchors.centerIn: parent
-                    content: "Done"
-                    size: 13
-                    weight: 700
-                    customColor: Colors.primaryText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.backClicked()
-                }
+            M3Button {
+                label: "Done"
+                onClicked: root.backClicked()
             }
         }
     }

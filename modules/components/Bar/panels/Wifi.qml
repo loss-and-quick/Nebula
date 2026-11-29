@@ -423,48 +423,14 @@ Item {
                 weight: 400
             }
 
-            Rectangle {
+            M3Button {
                 visible: root.wifiOn
-                Layout.preferredHeight: 40
-                Layout.preferredWidth: addRow.implicitWidth + 28
-                radius: 20
-                color: Colors.tertiaryContainer
-
-                RowLayout {
-                    id: addRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    MaterialIconSymbol {
-                        content: "add"
-                        iconSize: 20
-                        customColor: Colors.tertiaryContainerText
-                    }
-
-                    CustomText {
-                        content: "Add"
-                        size: 13
-                        weight: 800
-                        customColor: Colors.tertiaryContainerText
-                    }
-                }
-
-                RippleEffect {
-                    anchors.fill: parent
-                    radius: 20
-                    hoverColor: Qt.alpha(Colors.tertiaryContainerText, 0.08)
-                    rippleColor: Qt.alpha(Colors.tertiaryContainerText, 0.18)
-                    onClicked: root.askHidden()
-                }
-
-                CustomToolTip {
-                    content: "Add a hidden network"
-                    visible: addTip.hovered
-                }
-
-                HoverHandler {
-                    id: addTip
-                }
+                variant: "tonal"
+                tone: "tertiary"
+                icon: "add"
+                label: "Add"
+                tip: "Add a hidden network"
+                onClicked: root.askHidden()
             }
 
             M3IconButton {
@@ -654,76 +620,27 @@ Item {
                                 Layout.bottomMargin: 12
                                 spacing: 2
 
-                                Rectangle {
+                                M3Button {
                                     Layout.fillWidth: true
                                     Layout.preferredWidth: 1
-                                    Layout.preferredHeight: 40
-                                    topLeftRadius: 20
-                                    bottomLeftRadius: 20
+                                    variant: "tonal"
+                                    tone: "secondary"
+                                    icon: "qr_code_2"
+                                    label: "Share"
                                     topRightRadius: 6
                                     bottomRightRadius: 6
-                                    color: Colors.secondaryContainer
-
-                                    RowLayout {
-                                        anchors.centerIn: parent
-                                        spacing: 6
-
-                                        MaterialIconSymbol {
-                                            content: "qr_code_2"
-                                            iconSize: 18
-                                            customColor: Colors.secondaryContainerText
-                                        }
-
-                                        CustomText {
-                                            content: "Share"
-                                            size: 13
-                                            weight: 700
-                                            customColor: Colors.secondaryContainerText
-                                        }
-                                    }
-
-                                    RippleEffect {
-                                        anchors.fill: parent
-                                        topLeftRadius: 20
-                                        bottomLeftRadius: 20
-                                        topRightRadius: 6
-                                        bottomRightRadius: 6
-                                        hoverColor: Qt.alpha(Colors.secondaryContainerText, 0.08)
-                                        rippleColor: Qt.alpha(Colors.secondaryContainerText, 0.18)
-                                        onClicked: root.share()
-                                    }
+                                    onClicked: root.share()
                                 }
 
-                                Rectangle {
+                                M3Button {
                                     Layout.fillWidth: true
                                     Layout.preferredWidth: 1
-                                    Layout.preferredHeight: 40
+                                    variant: "outlined"
+                                    tone: "error"
+                                    label: "Forget"
                                     topLeftRadius: 6
                                     bottomLeftRadius: 6
-                                    topRightRadius: 20
-                                    bottomRightRadius: 20
-                                    color: "transparent"
-                                    border.width: 1
-                                    border.color: Colors.outlineVariant
-
-                                    CustomText {
-                                        anchors.centerIn: parent
-                                        content: "Forget"
-                                        size: 13
-                                        weight: 700
-                                        customColor: Colors.error
-                                    }
-
-                                    RippleEffect {
-                                        anchors.fill: parent
-                                        topLeftRadius: 6
-                                        bottomLeftRadius: 6
-                                        topRightRadius: 20
-                                        bottomRightRadius: 20
-                                        hoverColor: Qt.alpha(Colors.error, 0.08)
-                                        rippleColor: Qt.alpha(Colors.error, 0.18)
-                                        onClicked: ServiceNetwork.forgetNetwork(root.current)
-                                    }
+                                    onClicked: ServiceNetwork.forgetNetwork(root.current)
                                 }
                             }
                         }
@@ -1052,30 +969,11 @@ Item {
                 customColor: Colors.surfaceVariantText
             }
 
-            Rectangle {
+            M3Button {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 4
-                implicitWidth: doneText.implicitWidth + 40
-                implicitHeight: 40
-                radius: 20
-                color: Colors.primary
-
-                CustomText {
-                    id: doneText
-                    anchors.centerIn: parent
-                    content: "Done"
-                    size: 14
-                    weight: 600
-                    customColor: Colors.primaryText
-                }
-
-                RippleEffect {
-                    anchors.fill: parent
-                    radius: parent.radius
-                    hoverColor: Qt.alpha(Colors.primaryText, 0.08)
-                    rippleColor: Qt.alpha(Colors.primaryText, 0.18)
-                    onClicked: root.showQr = false
-                }
+                label: "Done"
+                onClicked: root.showQr = false
             }
         }
     }

@@ -76,6 +76,8 @@ PanelWindow {
             radius: 28
             color: Colors.surfaceContainerHigh
 
+            Keys.onEscapePressed: promptWindow.dismissed()
+
             scale: 0.9
             SpatialAnim {
                 target: card
@@ -179,7 +181,6 @@ PanelWindow {
                         selectedTextColor: Colors.surfaceText
                         verticalAlignment: TextInput.AlignVCenter
                         onAccepted: pwField.forceActiveFocus()
-                        Keys.onEscapePressed: promptWindow.dismissed()
                     }
                 }
 
@@ -218,7 +219,6 @@ PanelWindow {
                             selectedTextColor: Colors.surfaceText
                             verticalAlignment: TextInput.AlignVCenter
                             onAccepted: promptWindow.submit()
-                            Keys.onEscapePressed: promptWindow.dismissed()
                         }
 
                         MaterialIconSymbol {
@@ -245,54 +245,17 @@ PanelWindow {
                         Layout.fillWidth: true
                     }
 
-                    Rectangle {
-                        Layout.preferredHeight: 40
-                        Layout.preferredWidth: cancelLabel.implicitWidth + 36
-                        radius: 20
-                        color: "transparent"
-
-                        CustomText {
-                            id: cancelLabel
-                            anchors.centerIn: parent
-                            content: "Cancel"
-                            size: 13
-                            weight: 700
-                            customColor: Colors.primary
-                        }
-
-                        RippleEffect {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            onClicked: promptWindow.dismissed()
-                        }
+                    M3Button {
+                        variant: "text"
+                        label: "Cancel"
+                        onClicked: promptWindow.dismissed()
                     }
 
-                    Rectangle {
-                        Layout.preferredHeight: 40
-                        Layout.preferredWidth: connectLabel.implicitWidth + 44
-                        radius: 20
-                        color: promptWindow.ready ? Colors.primary : Colors.surfaceContainerHighest
-
-                        Behavior on color {
-                            EffectsColorAnim {}
-                        }
-
-                        CustomText {
-                            id: connectLabel
-                            anchors.centerIn: parent
-                            content: promptWindow.askName ? "Join" : "Connect"
-                            size: 13
-                            weight: 700
-                            customColor: promptWindow.ready ? Colors.primaryText : Colors.outline
-                        }
-
-                        RippleEffect {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            hoverColor: Qt.alpha(Colors.primaryText, 0.1)
-                            rippleColor: Qt.alpha(Colors.primaryText, 0.2)
-                            onClicked: promptWindow.submit()
-                        }
+                    M3Button {
+                        variant: "filled"
+                        label: promptWindow.askName ? "Join" : "Connect"
+                        enabledButton: promptWindow.ready
+                        onClicked: promptWindow.submit()
                     }
                 }
             }

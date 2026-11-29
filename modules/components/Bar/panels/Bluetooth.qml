@@ -347,32 +347,14 @@ Item {
                     customColor: Colors.outline
                 }
 
-                Rectangle {
-                    Layout.preferredHeight: 36
-                    Layout.preferredWidth: forgetText.implicitWidth + 28
-                    radius: 18
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Colors.outlineVariant
-
-                    CustomText {
-                        id: forgetText
-                        anchors.centerIn: parent
-                        content: "Forget device"
-                        size: 13
-                        weight: 700
-                        customColor: Colors.error
-                    }
-
-                    RippleEffect {
-                        anchors.fill: parent
-                        radius: 18
-                        hoverColor: Qt.alpha(Colors.error, 0.08)
-                        rippleColor: Qt.alpha(Colors.error, 0.18)
-                        onClicked: {
-                            root.openAddress = "";
-                            ServiceBluetooth.forgetDevice(dr.device);
-                        }
+                M3Button {
+                    size: "xsmall"
+                    variant: "outlined"
+                    tone: "error"
+                    label: "Forget device"
+                    onClicked: {
+                        root.openAddress = "";
+                        ServiceBluetooth.forgetDevice(dr.device);
                     }
                 }
             }
@@ -443,59 +425,26 @@ Item {
                 weight: 400
             }
 
-            Rectangle {
+            M3Button {
                 id: pairBtn
                 visible: root.bluetoothOn
-                Layout.preferredHeight: 40
-                Layout.preferredWidth: pairRow.implicitWidth + 28
-                radius: 20
-                color: Colors.tertiaryContainer
-
-                RowLayout {
-                    id: pairRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    MaterialIconSymbol {
-                        visible: !root.scanning
-                        content: "add"
-                        iconSize: 20
-                        customColor: Colors.tertiaryContainerText
-                    }
-
+                variant: "tonal"
+                tone: "tertiary"
+                icon: "add"
+                label: root.scanning ? "Stop" : "Pair"
+                tip: root.scanning ? "Stop searching" : "Pair new device"
+                leadingComponent: root.scanning ? pairScanLoader : null
+                Component {
+                    id: pairScanLoader
                     CustomCircularLoader {
-                        visible: root.scanning
                         size: 18
                         trackWidth: 2
                         waveAmplitude: 0
                         highlightColor: Colors.tertiaryContainerText
                         trackColor: Qt.alpha(Colors.tertiaryContainerText, 0.2)
                     }
-
-                    CustomText {
-                        content: root.scanning ? "Stop" : "Pair"
-                        size: 13
-                        weight: 800
-                        customColor: Colors.tertiaryContainerText
-                    }
                 }
-
-                RippleEffect {
-                    anchors.fill: parent
-                    radius: 20
-                    hoverColor: Qt.alpha(Colors.tertiaryContainerText, 0.08)
-                    rippleColor: Qt.alpha(Colors.tertiaryContainerText, 0.18)
-                    onClicked: ServiceBluetooth.scanning ? ServiceBluetooth.stopScan() : ServiceBluetooth.startScan()
-                }
-
-                CustomToolTip {
-                    content: root.scanning ? "Stop searching" : "Pair new device"
-                    visible: pairTip.hovered
-                }
-
-                HoverHandler {
-                    id: pairTip
-                }
+                onClicked: ServiceBluetooth.scanning ? ServiceBluetooth.stopScan() : ServiceBluetooth.startScan()
             }
 
             M3IconButton {

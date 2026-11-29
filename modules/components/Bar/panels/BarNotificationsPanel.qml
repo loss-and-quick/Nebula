@@ -299,34 +299,12 @@ Item {
             }
         }
 
-        Rectangle {
+        M3Button {
             visible: root.count > 0
-            Layout.preferredWidth: clearText.implicitWidth + 28
-            Layout.preferredHeight: 36
-            radius: 18
-            color: clearMa.containsMouse ? Qt.alpha(Colors.primary, 0.10) : Qt.alpha(Colors.primary, 0)
-            Behavior on color {
-                EffectsColorAnim {
-                    speed: "fast"
-                }
-            }
-
-            CustomText {
-                id: clearText
-                anchors.centerIn: parent
-                content: "Clear all"
-                size: 13
-                weight: 600
-                customColor: Colors.primary
-            }
-
-            MouseArea {
-                id: clearMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.clearAll()
-            }
+            size: "xsmall"
+            variant: "text"
+            label: "Clear all"
+            onClicked: root.clearAll()
         }
     }
 

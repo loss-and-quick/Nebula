@@ -138,39 +138,12 @@ Item {
                                 iconSize: 17
                                 onClicked: ServiceScenes.remove(sc.modelData.id)
                             }
-                            Rectangle {
-                                Layout.preferredWidth: restoreRow.implicitWidth + 22
-                                Layout.preferredHeight: 34
-                                radius: 12
-                                opacity: ServiceScenes.restoring ? 0.5 : 1
-                                color: restoreArea.containsMouse ? Qt.lighter(Colors.primary, 1.08) : Colors.primary
-                                Row {
-                                    id: restoreRow
-                                    anchors.centerIn: parent
-                                    spacing: 4
-                                    MaterialIconSymbol {
-                                        content: "play_arrow"
-                                        iconSize: 16
-                                        fill: 1
-                                        customColor: Colors.primaryText
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-                                    CustomText {
-                                        content: "Restore"
-                                        size: 12
-                                        weight: 600
-                                        customColor: Colors.primaryText
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-                                }
-                                MouseArea {
-                                    id: restoreArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    enabled: !ServiceScenes.restoring
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: ServiceScenes.restore(sc.modelData.id)
-                                }
+                            M3Button {
+                                size: "xsmall"
+                                icon: "play_arrow"
+                                label: "Restore"
+                                enabledButton: !ServiceScenes.restoring
+                                onClicked: ServiceScenes.restore(sc.modelData.id)
                             }
                         }
 
@@ -278,41 +251,18 @@ Item {
                             size: 11
                             customColor: Colors.outline
                         }
-                        Rectangle {
+                        M3Button {
                             id: saveBtn
+                            size: "xsmall"
+                            variant: "tonal"
+                            tone: "secondary"
+                            icon: "bookmark_add"
+                            label: "Save current"
                             function go() {
                                 ServiceScenes.captureCurrent(nameIn.text.trim(), ServiceScenes.icons[root.iconIndex]);
                                 nameIn.text = "";
                             }
-                            Layout.preferredWidth: saveRow.implicitWidth + 22
-                            Layout.preferredHeight: 34
-                            radius: 12
-                            color: saveArea.containsMouse ? Colors.surfaceBright : Colors.secondaryContainer
-                            Row {
-                                id: saveRow
-                                anchors.centerIn: parent
-                                spacing: 4
-                                MaterialIconSymbol {
-                                    content: "bookmark_add"
-                                    iconSize: 16
-                                    customColor: Colors.secondaryContainerText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                CustomText {
-                                    content: "Save current"
-                                    size: 12
-                                    weight: 600
-                                    customColor: Colors.secondaryContainerText
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                            }
-                            MouseArea {
-                                id: saveArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: saveBtn.go()
-                            }
+                            onClicked: go()
                         }
                     }
                 }

@@ -20,7 +20,7 @@ T.Control {
     focusPolicy: Qt.TabFocus
     enabled: enabledButton
     Accessible.role: Accessible.Button
-    Accessible.name: label !== "" ? label : icon
+    Accessible.name: label !== "" ? label : tip !== "" ? tip : icon
     Keys.onPressed: event => {
         if (!event.isAutoRepeat && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
             _keyboardDown = true
@@ -41,14 +41,21 @@ T.Control {
     property string size: "small"
     // "filled" | "tonal" | "outlined" | "text" | "elevated"
     property string variant: "filled"
+    // "primary" | "secondary" | "tertiary" | "error"
+    property string tone: "primary"
+    // Object exposing the Colors roles; null reads the Colors singleton
+    property var colors: null
     // false: pill (CornerFull).  true: square-ish (CornerMedium/Large).
     property bool square: false
     property bool toggled: false
     property bool enabledButton: true
+    property string tip: ""
 
     property string icon: ""
     property string label: ""
     property int iconFill: toggled ? 1 : 0
+    // Replaces the icon while set (loader, checkbox, ...)
+    property Component leadingComponent: null
 
     signal clicked
     signal rightClicked
@@ -62,44 +69,81 @@ T.Control {
     })
     readonly property var s: _spec[size] !== undefined ? _spec[size] : _spec["small"]
 
-    readonly property bool _hasIcon:  icon !== ""
-    readonly property bool _hasLabel: label !== ""
+    readonly property bool _hasIcon:    icon !== ""
+    readonly property bool _hasLabel:   label !== ""
+    readonly property bool _hasLeading: leadingComponent !== null
 
     implicitHeight: s.h
     implicitWidth: Math.max(s.h,
         s.pad * 2
-        + (_hasIcon  ? _icon.implicitWidth  : 0)
-        + (_hasIcon && _hasLabel ? s.gap : 0)
+        + (_hasLeading ? _leading.implicitWidth : _hasIcon ? _icon.implicitWidth : 0)
+        + ((_hasLeading || _hasIcon) && _hasLabel ? s.gap : 0)
         + (_hasLabel ? _label.implicitWidth : 0))
 
     // Shape morph: round ⇄ square, and a tighter corner while pressed.
-    radius: down ? s.press : (square ? s.sq : height / 2)
-    Behavior on radius {
+    // Corners bind one by one so a split button can override its inner corners.
+    property real _corner: down ? s.press : (square ? s.sq : height / 2)
+    Behavior on _corner {
         NumberAnimation {
             duration: M3Motion.container.radiusDuration
             easing.type: Easing.BezierSpline
             easing.bezierCurve: M3Motion.container.curve
         }
     }
+    topLeftRadius: root._corner
+    topRightRadius: root._corner
+    bottomLeftRadius: root._corner
+    bottomRightRadius: root._corner
+
+    readonly property var _roles: ({
+        primary:   { fill: "primary",   on: "primaryText",   tonal: "surfaceContainerHighest", onTonal: "surfaceText",           outlined: "surfaceText" },
+        secondary: { fill: "secondary", on: "secondaryText", tonal: "secondaryContainer",      onTonal: "secondaryContainerText", outlined: "secondary" },
+        tertiary:  { fill: "tertiary",  on: "tertiaryText",  tonal: "tertiaryContainer",       onTonal: "tertiaryContainerText",  outlined: "tertiary"  },
+        error:     { fill: "error",     on: "errorText",     tonal: "errorContainer",          onTonal: "errorContainerText",     outlined: "error"     }
+    })
+    readonly property var _role: _roles[tone] ?? _roles.primary
+
+    function _c(role) {
+        if (colors) {
+            const v = colors[role];
+            if (v !== undefined)
+                return v;
+            if (role === "surfaceText" && colors.text !== undefined)
+                return colors.text;
+            if (role === "surfaceContainerHighest" && (colors.containerHighest !== undefined || colors.containerHigh !== undefined))
+                return colors.containerHighest !== undefined ? colors.containerHighest : colors.containerHigh;
+            if (role === "surfaceContainerHigh" && colors.containerHigh !== undefined)
+                return colors.containerHigh;
+            if (role === "surfaceContainerLow" && (colors.containerLow !== undefined || colors.container !== undefined))
+                return colors.containerLow !== undefined ? colors.containerLow : colors.container;
+            if (role === "outline" && (colors.outline !== undefined || colors.outlineVariant !== undefined))
+                return colors.outline !== undefined ? colors.outline : colors.outlineVariant;
+        }
+        return Colors[role];
+    }
 
     readonly property color _container: {
-        if (!enabledButton) return Qt.alpha(Colors.surfaceText, 0.12)
-        switch (variant) {
-        case "tonal":    return toggled ? Colors.primary : Colors.surfaceContainerHighest
-        case "outlined": return toggled ? Colors.primary : "transparent"
-        case "text":     return toggled ? Colors.primary : "transparent"
-        case "elevated": return Colors.surfaceContainerLow
-        default:         return toggled ? Colors.primary : Colors.primary
+        const r = root._role;
+        if (!root.enabledButton)
+            return Qt.alpha(root._c("surfaceText"), 0.12);
+        switch (root.variant) {
+        case "tonal":    return root.toggled ? root._c(r.fill) : root._c(r.tonal);
+        case "outlined": return root.toggled ? root._c(r.fill) : "transparent";
+        case "text":     return root.toggled ? root._c(r.fill) : "transparent";
+        case "elevated": return root._c("surfaceContainerLow");
+        default:         return root._c(r.fill);
         }
     }
-    readonly property color _onContainer: {
-        if (!enabledButton) return Qt.alpha(Colors.surfaceText, 0.38)
-        switch (variant) {
-        case "tonal":    return toggled ? Colors.primaryText : Colors.surfaceText
-        case "outlined": return toggled ? Colors.primaryText : Colors.surfaceText
-        case "text":     return toggled ? Colors.primaryText : Colors.primary
-        case "elevated": return Colors.primary
-        default:         return Colors.primaryText
+    readonly property color _on_container: {
+        const r = root._role;
+        if (!root.enabledButton)
+            return Qt.alpha(root._c("surfaceText"), 0.38);
+        switch (root.variant) {
+        case "tonal":    return root.toggled ? root._c(r.on) : root._c(r.onTonal);
+        case "outlined": return root.toggled ? root._c(r.on) : root._c(r.outlined);
+        case "text":     return root.toggled ? root._c(r.on) : root._c(r.fill);
+        case "elevated": return root._c(r.fill);
+        default:         return root._c(r.on);
         }
     }
 
@@ -107,23 +151,31 @@ T.Control {
     Behavior on color { ColorAnimation { duration: M3Motion.effects.fastDuration } }
 
     border.width: variant === "outlined" && !toggled ? 1 : 0
-    border.color: enabledButton ? Colors.outline : Qt.alpha(Colors.outline, 0.4)
+    border.color: enabledButton ? _c("outline") : Qt.alpha(_c("outline"), 0.4)
 
     opacity: enabledButton ? 1 : 0.6
 
     contentItem: Item {
         Row {
             anchors.centerIn: parent
-            spacing: root._hasIcon && root._hasLabel ? root.s.gap : 0
+            spacing: (_hasLeading || _hasIcon) && _hasLabel ? root.s.gap : 0
+
+            Loader {
+                id: _leading
+                visible: root._hasLeading
+                active: visible
+                sourceComponent: root.leadingComponent
+                anchors.verticalCenter: parent.verticalCenter
+            }
 
             MaterialIconSymbol {
                 id: _icon
-                visible: root._hasIcon
+                visible: root._hasIcon && !root._hasLeading
                 anchors.verticalCenter: parent.verticalCenter
                 content: root.icon
                 iconSize: root.s.icon
                 fill: root.iconFill
-                customColor: root._onContainer
+                customColor: root._on_container
                 Behavior on fill { NumberAnimation { duration: M3Motion.effects.defaultDuration } }
             }
 
@@ -133,7 +185,7 @@ T.Control {
                 anchors.verticalCenter: parent.verticalCenter
                 content: root.label
                 size: root.s.text
-                customColor: root._onContainer
+                customColor: root._on_container
             }
         }
     }
@@ -143,8 +195,11 @@ T.Control {
 
         Rectangle {
             anchors.fill: parent
-            radius: root.radius
-            color: root.hovered || root.visualFocus ? Qt.alpha(root._onContainer, 0.08) : "transparent"
+            topLeftRadius: root.topLeftRadius
+            topRightRadius: root.topRightRadius
+            bottomLeftRadius: root.bottomLeftRadius
+            bottomRightRadius: root.bottomRightRadius
+            color: root.hovered || root.visualFocus ? Qt.alpha(root._on_container, 0.08) : "transparent"
             Behavior on color { ColorAnimation { duration: M3Motion.effects.fastDuration } }
         }
     }
@@ -152,11 +207,16 @@ T.Control {
     RippleEffect {
         id: ripple
         anchors.fill: parent
-        radius: root.radius
+        topLeftRadius: root.topLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        bottomRightRadius: root.bottomRightRadius
         enabled: root.enabled
         hoverColor: "transparent"
-        rippleColor: Qt.alpha(root._onContainer, 0.20)
+        rippleColor: Qt.alpha(root._on_container, 0.20)
         onClicked: root.clicked()
         onRightClicked: root.rightClicked()
     }
+
+    CustomToolTip { content: root.tip; visible: root.tip !== "" && root.hovered && !root.down }
 }

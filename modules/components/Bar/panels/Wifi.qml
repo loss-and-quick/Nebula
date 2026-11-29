@@ -689,6 +689,7 @@ Item {
 
                     ColumnLayout {
                         Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: 40
                         visible: !root.wifiOn
                         spacing: 10
@@ -713,7 +714,8 @@ Item {
                         }
 
                         CustomText {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
                             content: root.hardwareOn ? "Turn Wi-Fi on to see networks" : "Wi-Fi is blocked"
                             size: 12
                             weight: 500

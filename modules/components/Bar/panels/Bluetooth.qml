@@ -582,6 +582,7 @@ Item {
 
                     ColumnLayout {
                         Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: 40
                         visible: !root.bluetoothOn
                         spacing: 10

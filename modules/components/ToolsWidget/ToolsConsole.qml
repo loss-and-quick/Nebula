@@ -211,33 +211,14 @@ ColumnLayout {
             elide: Text.ElideMiddle
         }
 
-        Rectangle {
-            implicitWidth: changeText.implicitWidth + 20
-            implicitHeight: 24
-            radius: 12
-            color: changeMa.containsMouse ? Qt.alpha(Colors.surfaceText, 0.08) : Qt.alpha(Colors.surfaceText, 0)
-            border.width: 1
-            border.color: Colors.outlineVariant
-            Behavior on color { EffectsColorAnim { speed: "fast" } }
-
-            CustomText {
-                id: changeText
-                anchors.centerIn: parent
-                content: "Change"
-                size: 10; weight: 600
-                color: Colors.surfaceVariantText
-            }
-
-            MouseArea {
-                id: changeMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    GlobalStates.toolsWidgetOpen = false
-                    GlobalStates.settingsPage = 7
-                    GlobalStates.settingsOpen = true
-                }
+        M3Button {
+            size: "xsmall"
+            variant: "outlined"
+            label: "Change"
+            onClicked: {
+                GlobalStates.toolsWidgetOpen = false
+                GlobalStates.settingsPage = 7
+                GlobalStates.settingsOpen = true
             }
         }
     }

@@ -376,6 +376,13 @@ Item {
         property color subtext: root.preview ? root.preview.surfaceVariantText : Colors.surfaceVariantText
         property color outlineVariant: root.preview ? root.preview.outlineVariant : Colors.outlineVariant
 
+        readonly property color surfaceText: text
+        readonly property color surfaceVariantText: subtext
+        readonly property color surfaceContainer: container
+        readonly property color surfaceContainerHigh: containerHigh
+        readonly property color surfaceContainerHighest: containerHighest
+        readonly property color outline: outlineVariant
+
         Behavior on primary { EffectsColorAnim { speed: "slow" } }
         Behavior on primaryText { EffectsColorAnim { speed: "slow" } }
         Behavior on secondary { EffectsColorAnim { speed: "slow" } }
@@ -1451,27 +1458,15 @@ Item {
                             }
                         }
                     }
-                    Rectangle {
+                    M3Button {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: 6
                         visible: root.narrowing.length > 0
-                        implicitHeight: 42
-                        implicitWidth: clearRow.implicitWidth + 36
-                        radius: clearArea.pressed ? 12 : 21
-                        color: pal.primary
-                        Behavior on radius { SpatialAnim { speed: "fast" } }
-                        RowLayout {
-                            id: clearRow
-                            anchors.centerIn: parent
-                            spacing: 6
-                            MaterialIconSymbol { content: "filter_alt_off"; iconSize: 18; customColor: pal.primaryText }
-                            CustomText { content: "Search with no filters"; size: 13; weight: 600; customColor: pal.primaryText }
-                        }
-                        CustomMouseArea {
-                            id: clearArea
-                            radius: parent.radius
-                            onClicked: root.clearNarrowing()
-                        }
+                        colors: pal
+                        variant: "filled"
+                        icon: "filter_alt_off"
+                        label: "Search with no filters"
+                        onClicked: root.clearNarrowing()
                     }
                 }
 
@@ -1520,52 +1515,28 @@ Item {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.topMargin: 6
                         spacing: 10
-                        Rectangle {
-                            implicitHeight: 42
-                            implicitWidth: errA.implicitWidth + 36
-                            radius: errAArea.pressed ? 12 : 21
-                            color: pal.primary
-                            Behavior on radius { SpatialAnim { speed: "fast" } }
-                            RowLayout {
-                                id: errA
-                                anchors.centerIn: parent
-                                spacing: 6
-                                MaterialIconSymbol { content: errBox.isKey ? "settings" : "refresh"; iconSize: 18; customColor: pal.primaryText }
-                                CustomText { content: errBox.isKey ? "Open settings" : "Try again"; size: 13; weight: 600; customColor: pal.primaryText }
-                            }
-                            CustomMouseArea {
-                                id: errAArea
-                                radius: parent.radius
-                                onClicked: {
-                                    if (ServiceWallpaper.onlineErrorKind === "key") {
-                                        root.railTab = "source"
-                                        if (settingsRail.item) settingsRail.item.tab = "source"
-                                        root.railOpen = true
-                                    } else {
-                                        ServiceWallpaper.fetchWallhaven(true)
-                                    }
+                        M3Button {
+                            colors: pal
+                            variant: "filled"
+                            icon: errBox.isKey ? "settings" : "refresh"
+                            label: errBox.isKey ? "Open settings" : "Try again"
+                            onClicked: {
+                                if (ServiceWallpaper.onlineErrorKind === "key") {
+                                    root.railTab = "source"
+                                    if (settingsRail.item) settingsRail.item.tab = "source"
+                                    root.railOpen = true
+                                } else {
+                                    ServiceWallpaper.fetchWallhaven(true)
                                 }
                             }
                         }
-                        Rectangle {
+                        M3Button {
                             visible: ServiceWallpaper.onlineErrorKind === "key"
-                            implicitHeight: 42
-                            implicitWidth: errB.implicitWidth + 36
-                            radius: errBArea.pressed ? 12 : 21
-                            color: pal.containerHigh
-                            Behavior on radius { SpatialAnim { speed: "fast" } }
-                            RowLayout {
-                                id: errB
-                                anchors.centerIn: parent
-                                spacing: 6
-                                MaterialIconSymbol { content: "shield"; iconSize: 18; customColor: pal.text }
-                                CustomText { content: "SFW only"; size: 13; weight: 600; customColor: pal.text }
-                            }
-                            CustomMouseArea {
-                                id: errBArea
-                                radius: parent.radius
-                                onClicked: ServiceWallpaper.patchWallhaven({ purity: "100" })
-                            }
+                            colors: pal
+                            variant: "tonal"
+                            icon: "shield"
+                            label: "SFW only"
+                            onClicked: ServiceWallpaper.patchWallhaven({ purity: "100" })
                         }
                     }
                 }
@@ -1692,25 +1663,12 @@ Item {
                             }
                         }
 
-                        Rectangle {
-                            implicitHeight: 36
-                            implicitWidth: retryLbl.implicitWidth + 24
-                            radius: 18
-                            color: retryArea.containsMouse ? pal.containerHigh : "transparent"
-                            CustomText {
-                                id: retryLbl
-                                anchors.centerIn: parent
-                                content: "Retry now"
-                                size: 13
-                                weight: 600
-                                customColor: pal.primary
-                            }
-                            CustomMouseArea {
-                                id: retryArea
-                                radius: 18
-                                hoverEnabled: true
-                                onClicked: ServiceWallpaper.retryOnlineNow()
-                            }
+                        M3Button {
+                            size: "xsmall"
+                            colors: pal
+                            variant: "text"
+                            label: "Retry now"
+                            onClicked: ServiceWallpaper.retryOnlineNow()
                         }
                     }
                 }
@@ -2514,24 +2472,12 @@ Item {
                         Layout.fillWidth: true
                         spacing: 10
 
-                        Rectangle {
-                            implicitHeight: 40
-                            implicitWidth: resetRow.implicitWidth + 24
-                            radius: 20
-                            color: resetArea.containsMouse ? pal.containerHigh : "transparent"
-                            RowLayout {
-                                id: resetRow
-                                anchors.centerIn: parent
-                                spacing: 6
-                                MaterialIconSymbol { content: "restart_alt"; iconSize: 18; customColor: pal.primary }
-                                CustomText { content: "Reset"; size: 13; weight: 600; customColor: pal.primary }
-                            }
-                            CustomMouseArea {
-                                id: resetArea
-                                radius: 20
-                                hoverEnabled: true
-                                onClicked: root.resetDraft()
-                            }
+                        M3Button {
+                            colors: pal
+                            variant: "text"
+                            icon: "restart_alt"
+                            label: "Reset"
+                            onClicked: root.resetDraft()
                         }
 
                         CustomText {
@@ -2542,32 +2488,15 @@ Item {
                             customColor: pal.subtext
                         }
 
-                        Rectangle {
-                            implicitHeight: 40
-                            implicitWidth: showRow.implicitWidth + 36
-                            radius: showArea.pressed ? 12 : 20
-                            color: pal.primary
-                            Behavior on radius { SpatialAnim { speed: "fast" } }
-                            RowLayout {
-                                id: showRow
-                                anchors.centerIn: parent
-                                spacing: 6
-                                MaterialIconSymbol { content: "done"; iconSize: 18; customColor: pal.primaryText }
-                                CustomText {
-                                    content: ServiceWallpaper.draftCount === -1 ? "Counting…"
-                                        : ServiceWallpaper.draftCount < 0 ? "Show results"
-                                        : ServiceWallpaper.draftCount === 1 ? "Show 1 result"
-                                        : "Show " + ServiceWallpaper.draftCount + " results"
-                                    size: 13
-                                    weight: 600
-                                    customColor: pal.primaryText
-                                }
-                            }
-                            CustomMouseArea {
-                                id: showArea
-                                radius: parent.radius
-                                onClicked: root.applySheet()
-                            }
+                        M3Button {
+                            colors: pal
+                            variant: "filled"
+                            icon: "done"
+                            label: ServiceWallpaper.draftCount === -1 ? "Counting…"
+                                : ServiceWallpaper.draftCount < 0 ? "Show results"
+                                : ServiceWallpaper.draftCount === 1 ? "Show 1 result"
+                                : "Show " + ServiceWallpaper.draftCount + " results"
+                            onClicked: root.applySheet()
                         }
                     }
                 }

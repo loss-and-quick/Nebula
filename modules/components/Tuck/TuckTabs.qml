@@ -193,27 +193,15 @@ Scope {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
-                    Rectangle {
+                    M3Button {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 34
-                        radius: 12
-                        color: backArea.containsMouse ? Qt.lighter(Colors.primary, 1.08) : Colors.primary
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 5
-                            MaterialIconSymbol { content: "left_panel_open"; iconSize: 16; customColor: Colors.primaryText; anchors.verticalCenter: parent.verticalCenter }
-                            CustomText { content: "Bring back"; size: 12; weight: 600; customColor: Colors.primaryText; anchors.verticalCenter: parent.verticalCenter }
-                        }
-                        MouseArea {
-                            id: backArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                const a = win.hoverAddr
-                                win.hoverAddr = ""
-                                ServiceTuck.restore(a)
-                            }
+                        size: "xsmall"
+                        icon: "left_panel_open"
+                        label: "Bring back"
+                        onClicked: {
+                            const a = win.hoverAddr
+                            win.hoverAddr = ""
+                            ServiceTuck.restore(a)
                         }
                     }
                     M3IconButton {

@@ -381,27 +381,12 @@ Item {
                         }
                     }
 
-                    Rectangle {
-                        width: addRow.implicitWidth + 24
-                        height: 36
-                        radius: 18
-                        color: "transparent"
-                        border.width: 1
-                        border.color: Colors.outlineVariant
-
-                        RowLayout {
-                            id: addRow
-                            anchors.centerIn: parent
-                            spacing: 6
-                            MaterialIconSymbol { content: "add"; iconSize: 16; customColor: Colors.primary }
-                            CustomText { content: "Layout"; size: 13 }
-                        }
-
-                        RippleEffect {
-                            anchors.fill: parent
-                            radius: 18
-                            onClicked: stages.push("keyboard")
-                        }
+                    M3Button {
+                        size: "xsmall"
+                        variant: "outlined"
+                        icon: "add"
+                        label: "Layout"
+                        onClicked: stages.push("keyboard")
                     }
                 }
 

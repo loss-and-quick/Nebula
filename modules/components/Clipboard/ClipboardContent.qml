@@ -245,28 +245,12 @@ Rectangle {
                     }
                 }
 
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: 18
-                    color: refreshArea.containsMouse ? Colors.primaryContainer : "transparent"
-
-                    MaterialIconSymbol {
-                        anchors.centerIn: parent
-                        content: "cached"
-                        iconSize: 18
-                        customColor: refreshArea.containsMouse ? Colors.primaryContainerText : Colors.outline
-                    }
-
-                    MouseArea {
-                        id: refreshArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: ServiceCliphist.refresh()
-                    }
-
-                    CustomToolTip { visible: refreshArea.containsMouse; content: "Refresh" }
+                M3IconButton {
+                    icon: "cached"
+                    iconSize: 18
+                    tip: "Refresh"
+                    color: "transparent"
+                    onClicked: ServiceCliphist.refresh()
                 }
 
                 Rectangle {

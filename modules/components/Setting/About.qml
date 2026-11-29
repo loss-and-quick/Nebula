@@ -818,71 +818,27 @@ Item {
                                 }
                             }
 
-                            Rectangle {
+                            M3Button {
                                 id: rootSwitch
-                                implicitWidth: rootRow.implicitWidth + 22
-                                implicitHeight: 32
-                                radius: 16
-                                color: Colors.surfaceContainerHighest
-
                                 readonly property bool atHome: ServiceStorage.currentPath === ServiceStorage.home
-
+                                size: "xsmall"
+                                variant: "tonal"
+                                icon: rootSwitch.atHome ? "hard_drive" : "home"
+                                label: rootSwitch.atHome ? "Whole disk" : "Home"
                                 Behavior on implicitWidth {
                                     SpatialAnim {
                                         speed: "fast"
                                     }
                                 }
-
-                                RowLayout {
-                                    id: rootRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    MaterialIconSymbol {
-                                        content: rootSwitch.atHome ? "hard_drive" : "home"
-                                        iconSize: 15
-                                        customColor: Colors.primary
-                                    }
-                                    CustomText {
-                                        content: rootSwitch.atHome ? "Whole disk" : "Home"
-                                        size: 12
-                                        customColor: Colors.primary
-                                    }
-                                }
-
-                                RippleEffect {
-                                    anchors.fill: parent
-                                    radius: 16
-                                    onClicked: ServiceStorage.openRoot(rootSwitch.atHome ? "/" : ServiceStorage.home)
-                                }
+                                onClicked: ServiceStorage.openRoot(rootSwitch.atHome ? "/" : ServiceStorage.home)
                             }
 
-                            Rectangle {
-                                implicitWidth: openRow.implicitWidth + 22
-                                implicitHeight: 32
-                                radius: 16
-                                color: Colors.surfaceContainerHighest
-
-                                RowLayout {
-                                    id: openRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    MaterialIconSymbol {
-                                        content: "folder_open"
-                                        iconSize: 15
-                                        customColor: Colors.primary
-                                    }
-                                    CustomText {
-                                        content: "Open"
-                                        size: 12
-                                        customColor: Colors.primary
-                                    }
-                                }
-
-                                RippleEffect {
-                                    anchors.fill: parent
-                                    radius: 16
-                                    onClicked: ServiceStorage.openPath(ServiceStorage.currentPath)
-                                }
+                            M3Button {
+                                size: "xsmall"
+                                variant: "tonal"
+                                icon: "folder_open"
+                                label: "Open"
+                                onClicked: ServiceStorage.openPath(ServiceStorage.currentPath)
                             }
                         }
 

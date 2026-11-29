@@ -196,6 +196,7 @@ Item {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
+                                Layout.alignment: Qt.AlignHCenter
                                 spacing: 5
 
                                 CustomText {

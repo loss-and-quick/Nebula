@@ -259,6 +259,7 @@ Scope {
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.alignment: Qt.AlignHCenter
                         visible: win.visibleGroups.length === 0
                         spacing: 10
 
@@ -271,13 +272,15 @@ Scope {
                             customColor: Colors.outlineVariant
                         }
                         CustomText {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
                             content: "No keybindings found"
                             size: 14
                             customColor: Colors.outline
                         }
                         CustomText {
-                            Layout.alignment: Qt.AlignHCenter
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
                             content: ServiceKeybinds.path
                             size: 11
                             customColor: Colors.outlineVariant

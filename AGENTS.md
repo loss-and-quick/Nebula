@@ -8,7 +8,7 @@ Guidelines for automated coding agents and contributors working on the Nebula de
 
 When inspecting APIs, verifying properties, or designing QML components, use documentation in this strict order:
 
-1. **Quickshell types and properties**: [https://quickshell.org/docs/v0.3.0/types/](https://quickshell.org/docs/v0.3.0/types/)
+1. **Quickshell types and properties**: [https://quickshell.org/docs/v0.3.2/types/](https://quickshell.org/docs/v0.3.2/types/)
    - Quickshell Wayland / Hyprland integration (`WlrLayershell`, `PanelWindow`, `Scope`, `Variants`)
    - Quickshell I/O (`FileView`, `Process`, `IpcHandler`, `JsonAdapter`)
    - Services (`Quickshell.screens`, `Quickshell.env`, `Quickshell.shellPath`)

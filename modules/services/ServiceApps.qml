@@ -9,6 +9,7 @@ import Quickshell.Wayland
 import qs.modules.utils
 import qs.modules.settings
 import "../components/Bar/BarOps.js" as BarOps
+import "./ExecParse.js" as ExecParse
 
 Singleton {
     id: root
@@ -283,9 +284,26 @@ Singleton {
         onTriggered: usageFile.setText(JSON.stringify(root.usage))
     }
 
+    function _commandFor(entry): var {
+        const raw = entry.execString ?? "";
+        if (raw.trim().length === 0)
+            return Array.from(entry.command ?? []);
+        try {
+            return ExecParse.parseExec(raw, entry);
+        } catch (error) {
+            console.warn("ServiceApps: cannot parse Exec for", entry.id, error);
+            return [];
+        }
+    }
+
     function run(entry): void {
         if (!entry)
             return;
+        const command = root._commandFor(entry);
+        if (command.length === 0) {
+            console.warn("ServiceApps.run: empty command for", entry.id);
+            return;
+        }
         const next = Object.assign({}, root.usage);
         const prev = next[entry.id] ?? {
             count: 0,
@@ -299,10 +317,22 @@ Singleton {
         usageWrite.restart();
         if (entry.runInTerminal) {
             const term = Quickshell.env("TERMINAL") || "alacritty";
-            root.spawn([term, "-e", ...entry.command], entry.workingDirectory);
+            root._execDetached([term, "-e", ...command], entry.workingDirectory);
             return;
         }
-        root.spawn(entry.command, entry.workingDirectory);
+        root._execDetached(command, entry.workingDirectory);
+    }
+
+    function _execDetached(command, workingDirectory): void {
+        if (!command || command.length === 0)
+            return;
+        Quickshell.execDetached({
+            command: Array.from(command),
+            environment: {
+                LD_PRELOAD: null
+            },
+            workingDirectory: workingDirectory ?? ""
+        });
     }
 
     function spawn(command, workingDirectory): void {
@@ -311,13 +341,7 @@ Singleton {
         const cleanCmd = Array.from(command)
             .filter(arg => typeof arg === "string" && !arg.match(/^%[fFuUdDnNickvm]$/))
             .map(arg => typeof arg === "string" ? arg.replace(/%[fFuUdDnNickvm]/g, "") : arg);
-        Quickshell.execDetached({
-            command: cleanCmd.length > 0 ? cleanCmd : Array.from(command),
-            environment: {
-                LD_PRELOAD: null
-            },
-            workingDirectory: workingDirectory ?? ""
-        });
+        root._execDetached(cleanCmd.length > 0 ? cleanCmd : Array.from(command), workingDirectory);
     }
 
     function byUsage(apps): var {

@@ -64,7 +64,8 @@ Singleton {
 
     readonly property var catalog: BarCatalog.build({
         barHeight: Appearance.size.barHeight,
-        launcherStyles: ServiceLauncher.styles
+        launcherStyles: ServiceLauncher.styles,
+        use24Default: ServiceClock.localeUse24
     })
 
     readonly property var anchorNames: ["left", "center", "right"]

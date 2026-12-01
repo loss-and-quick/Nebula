@@ -15,7 +15,13 @@ Singleton {
         precision: SystemClock.Seconds
     }
 
-    property var time: Qt.formatDateTime(clock.date, "h:mm a")
+    // en_US short time is "h:mm AP" (12-hour) while ru_RU is "HH:mm" (24-hour);
+    // every hour-format setting falls back to this until the user picks one.
+    readonly property bool localeUse24: /[Hk]/.test(Qt.locale().timeFormat(Locale.ShortFormat))
+
+    property var time12: Qt.formatDateTime(clock.date, "h:mm a")
+    property var time24: Qt.formatDateTime(clock.date, "HH:mm")
+    property var time: root.localeUse24 ? root.time24 : root.time12
     property var hour: Qt.formatDateTime(clock.date, "hh")
     property var minute: Qt.formatDateTime(clock.date, "mm")
     property var seconds: Qt.formatDateTime(clock.date, "ss")

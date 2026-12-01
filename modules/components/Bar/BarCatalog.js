@@ -122,7 +122,7 @@ function build(env) {
                                 { value: "side",      label: "Side date",   icon: "vertical_split" },
                                 { value: "mono",      label: "Seconds",     icon: "timer" },
                                 { value: "long",      label: "Long form",   icon: "notes" }] },
-                    { key: "use24", label: "24-hour", type: "toggle", default: false },
+                    { key: "use24", label: "24-hour", type: "toggle", default: env.use24Default ?? false },
                     { key: "panel", label: "Calendar panel", type: "grid", default: "rail",
                       choices: [{ value: "rail",   label: "Date rail", icon: "view_sidebar" },
                                 { value: "sheet",  label: "Day sheet", icon: "event_note" },

@@ -20,6 +20,7 @@ Item {
     readonly property int wsCount: SettingsConfig.general.workspaceCount ?? 10
     readonly property bool wsNumbers: SettingsConfig.general.showWorkspaceNumbers ?? false
     readonly property bool perMonitorMode: SettingsConfig.general.perMonitorWorkspaces ?? false
+    readonly property bool use24: BarLayout.opt("clock", "use24") === true
 
     readonly property int otherOccupied: {
         if (!perMonitorMode)
@@ -217,7 +218,7 @@ Item {
 
             CustomText {
                 Layout.alignment: Qt.AlignHCenter
-                content: ServiceClock.time
+                content: root.use24 ? ServiceClock.time24 : ServiceClock.time12
                 size: 14
                 weight: 700
                 customColor: Colors.surfaceText

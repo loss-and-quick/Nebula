@@ -6,7 +6,7 @@ import qs.modules.utils
 QtObject {
     id: root
 
-    readonly property bool use24: SettingsConfig.widgets.clockUse24 ?? false
+    readonly property bool use24: SettingsConfig.widgets.clockUse24 ?? ServiceClock.localeUse24
     readonly property bool showDate: SettingsConfig.widgets.clockShowDate ?? true
     readonly property int hour24: parseInt(ServiceClock.hour)
     readonly property string hour: root.use24 ? ServiceClock.hour

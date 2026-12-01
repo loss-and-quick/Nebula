@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.utils
 import qs.modules.settings
+import qs.modules.services
 import qs.modules.components.custom
 
 ColumnLayout {
@@ -14,7 +15,8 @@ ColumnLayout {
     spacing: 3
 
     Repeater {
-        model: [{ key: "clockUse24", label: "24-hour time", def: false },
+        model: [{ key: "clockUse24", label: "24-hour time", def: ServiceClock.localeUse24,
+                  sub: "Follows your system locale until you change it" },
                 { key: "clockShowDate", label: "Show date", def: true }].concat(root.rows)
 
         delegate: CustomCard {

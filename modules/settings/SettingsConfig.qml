@@ -600,7 +600,6 @@ Singleton {
                     dateShapeLock: "",
                     clockShapeLock: "",
                     worldClockShapeLock: "",
-                    clockUse24: false,
                     clockShowDate: true,
                     clockStatus: true,
                     clockSpin: true,

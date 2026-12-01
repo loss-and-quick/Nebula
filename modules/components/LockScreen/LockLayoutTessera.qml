@@ -126,7 +126,7 @@ Item {
         CustomText {
             x: 38 * root.u
             y: 34 * root.u
-            content: "LOCAL TIME · " + LockSession.ampm
+            content: LockSession.ampm !== "" ? "LOCAL TIME · " + LockSession.ampm : "LOCAL TIME"
             size: Math.round(24 * root.u)
             weight: 600
             font.letterSpacing: 3 * root.u

@@ -6,7 +6,7 @@ Item {
 
     property bool awake: false
 
-    readonly property int hour: LockSession.hour24 % 12 === 0 ? 12 : LockSession.hour24 % 12
+    readonly property int hour: parseInt(LockSession.hour)
     readonly property vector4d current: Qt.vector4d(Math.floor(root.hour / 10), root.hour % 10, parseInt(LockSession.minute.charAt(0)), parseInt(LockSession.minute.charAt(1)))
 
     property vector4d shownNew: Qt.vector4d(-1, -1, -1, -1)

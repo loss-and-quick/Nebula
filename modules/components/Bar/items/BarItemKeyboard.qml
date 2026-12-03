@@ -7,6 +7,9 @@ import qs.modules.components.custom
 Item {
     id: root
 
+    Component.onCompleted: ServiceKeyboard.retainCaps()
+    Component.onDestruction: ServiceKeyboard.releaseCaps()
+
     property Item host: null
     property string itemId: ""
     readonly property bool plateless: BarLayout.chipHovers(root.itemId, 0, 0)

@@ -18,6 +18,17 @@ Singleton {
     }
     readonly property bool capsLockOn: leds.capsLock
 
+    property int _capsUsers: 0
+
+    function retainCaps() {
+        root._capsUsers++
+    }
+
+    function releaseCaps() {
+        if (root._capsUsers > 0)
+            root._capsUsers--
+    }
+
     function switchNext() {
         Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"])
     }
@@ -50,7 +61,7 @@ Singleton {
 
     KeyboardLeds {
         id: leds
-        active: true
+        active: root._capsUsers > 0
         interval: 400
     }
 }

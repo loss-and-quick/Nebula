@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.utils
 import qs.modules.settings
+import qs.modules.services
 import qs.modules.components.custom
 
 // Password entry plus a reserved line beneath it for the failure message. The
@@ -16,6 +17,9 @@ import qs.modules.components.custom
 //   line   — no fill, a rule along the bottom that thickens on focus
 ColumnLayout {
     id: root
+
+    Component.onCompleted: ServiceKeyboard.retainCaps()
+    Component.onDestruction: ServiceKeyboard.releaseCaps()
 
     property var context: null
     readonly property Item input: classicField.item ? classicField.item.input

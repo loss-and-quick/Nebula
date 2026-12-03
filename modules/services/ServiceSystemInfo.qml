@@ -104,25 +104,14 @@ Singleton {
         }
     }
 
-    Timer {
-        interval: root.fanRpms.length > 0 ? 2000 : 30000
-        repeat: true
-        triggeredOnStart: true
-        running: root._refCount > 0
-        onTriggered: if (!fanProc.running) fanProc.running = true
-    }
-
-    Process {
-        id: fanProc
-        command: ["cat", "/run/nebula-fans"]
-        property var next: []
-        stdout: SplitParser {
-            onRead: data => fanProc.next = data.trim().split(/\s+/).map(v => parseInt(v)).filter(v => !isNaN(v))
-        }
-        onExited: {
-            root.fanRpms = fanProc.next
-            fanProc.next = []
-        }
+    FileView {
+        id: fanFile
+        path: "/run/nebula-fans"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: fanFile.reload()
+        onLoaded: root.fanRpms = fanFile.text().trim().split(/\s+/).map(v => parseInt(v)).filter(v => !isNaN(v))
+        onLoadFailed: root.fanRpms = []
     }
 
     function getUptime() {

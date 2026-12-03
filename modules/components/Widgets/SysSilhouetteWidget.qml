@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
+import Nebula
 import Quickshell.Services.UPower
 import qs.modules.utils
 import qs.modules.services
@@ -181,50 +182,14 @@ WidgetHost {
     readonly property real reach: 62
     readonly property color tone: root.anyHot ? Colors.error : Colors.primary
 
-    function angle(i) { return -Math.PI / 2 + i * 2 * Math.PI / root.n }
-    function point(i, v) {
-        const r = root.reach * (0.2 + 0.8 * Math.max(0, Math.min(1.08, v)))
-        return Qt.point(root.cx + r * Math.cos(root.angle(i)), root.cy + r * Math.sin(root.angle(i)))
-    }
-    function pathOf(vals) {
-        const p = vals.map((v, i) => root.point(i, v))
-        const k = p.length
-        if (k < 3)
-            return ""
-        const f = v => v.toFixed(2)
-        let d = "M" + f(p[0].x) + " " + f(p[0].y)
-        for (let i = 0; i < k; i++) {
-            const p0 = p[(i - 1 + k) % k], p1 = p[i], p2 = p[(i + 1) % k], p3 = p[(i + 2) % k]
-            d += " C" + f(p1.x + (p2.x - p0.x) / 6) + " " + f(p1.y + (p2.y - p0.y) / 6)
-                + " " + f(p2.x - (p3.x - p1.x) / 6) + " " + f(p2.y - (p3.y - p1.y) / 6)
-                + " " + f(p2.x) + " " + f(p2.y)
-        }
-        return d + " Z"
-    }
-    readonly property var points: {
-        void root.frame
-        return root.cur.map((v, i) => root.point(i, v))
-    }
-    readonly property string blobPath: {
-        void root.frame
-        return root.pathOf(root.cur)
-    }
-    readonly property string ghostPath: {
-        void root.frame
-        return root.pathOf(root.ghost)
-    }
-    readonly property bool ghostShown: {
-        void root.frame
-        return root.ghost.some((g, i) => g - (root.cur[i] ?? 0) > 0.04)
-    }
-    readonly property string spokesPath: {
-        let d = ""
-        for (let i = 0; i < root.n; i++) {
-            const a = root.angle(i)
-            d += "M" + (root.cx + 7 * Math.cos(a)).toFixed(1) + " " + (root.cy + 7 * Math.sin(a)).toFixed(1)
-                + " L" + (root.cx + root.reach * Math.cos(a)).toFixed(1) + " " + (root.cy + root.reach * Math.sin(a)).toFixed(1) + " "
-        }
-        return d
+    SilhouetteGeometry {
+        id: silhouette
+        cur: { void root.frame; return root.cur }
+        ghost: { void root.frame; return root.ghost }
+        cx: root.cx
+        cy: root.cy
+        reach: root.reach
+        n: root.n
     }
 
     WidgetCard {
@@ -279,14 +244,14 @@ WidgetHost {
                     strokeColor: Qt.alpha(Colors.outlineVariant, 0.5)
                     strokeWidth: 1
                     fillColor: "transparent"
-                    PathSvg { path: root.spokesPath }
+                    PathSvg { path: silhouette.spokesPath }
                 }
             }
 
             Shape {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
-                opacity: root.ghostShown ? 1 : 0
+                opacity: silhouette.ghostShown ? 1 : 0
                 Behavior on opacity { EffectsAnim {} }
 
                 ShapePath {
@@ -296,7 +261,7 @@ WidgetHost {
                     strokeStyle: ShapePath.DashLine
                     dashPattern: [3, 2.5]
                     joinStyle: ShapePath.RoundJoin
-                    PathSvg { path: root.ghostPath }
+                    PathSvg { path: silhouette.ghostPath }
                 }
             }
 
@@ -309,7 +274,7 @@ WidgetHost {
                     strokeWidth: 2
                     fillColor: Qt.alpha(root.tone, 0.2)
                     joinStyle: ShapePath.RoundJoin
-                    PathSvg { path: root.blobPath }
+                    PathSvg { path: silhouette.blobPath }
                 }
             }
 
@@ -318,7 +283,7 @@ WidgetHost {
 
                 Rectangle {
                     required property int index
-                    readonly property point at: root.points[index] ?? Qt.point(root.cx, root.cy)
+                    readonly property point at: silhouette.points[index] ?? Qt.point(root.cx, root.cy)
                     x: at.x - width / 2
                     y: at.y - height / 2
                     width: root.coreMode ? 4.4 : 5.2
@@ -334,8 +299,8 @@ WidgetHost {
 
                 MaterialIconSymbol {
                     required property int index
-                    x: root.cx + (root.reach + 15) * Math.cos(root.angle(index)) - width / 2
-                    y: root.cy + (root.reach + 15) * Math.sin(root.angle(index)) - height / 2
+                    x: root.cx + (root.reach + 15) * Math.cos(silhouette.angle(index)) - width / 2
+                    y: root.cy + (root.reach + 15) * Math.sin(silhouette.angle(index)) - height / 2
                     content: root.axes[index].icon
                     iconSize: 14
                     fill: 1
@@ -349,8 +314,8 @@ WidgetHost {
 
                 CustomText {
                     required property int index
-                    x: root.cx + (root.reach + 13) * Math.cos(root.angle(index)) - width / 2
-                    y: root.cy + (root.reach + 13) * Math.sin(root.angle(index)) - height / 2
+                    x: root.cx + (root.reach + 13) * Math.cos(silhouette.angle(index)) - width / 2
+                    y: root.cy + (root.reach + 13) * Math.sin(silhouette.angle(index)) - height / 2
                     content: String(index + 1)
                     size: 10
                     weight: 600

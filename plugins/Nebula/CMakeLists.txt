@@ -34,6 +34,8 @@ qt_add_qml_module(nebulaplugin
         blobfield.cpp
         cuttext.h
         cuttext.cpp
+        silhouettegeometry.h
+        silhouettegeometry.cpp
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Nebula
 )
 

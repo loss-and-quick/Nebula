@@ -44,6 +44,11 @@ PanelWindow{
         onHoveredChanged: GlobalStates.desktopCursorActive = hovered
     }
 
+    FrameAnimation {
+        running: PerfMonitor.enabled
+        onTriggered: PerfMonitor.markWidgetFrame()
+    }
+
     // Parking spot for focus. Clicking empty desktop moves QML focus here, which
     // makes the text field report activeFocus false and releases the keyboard.
     Item { id: focusSink }

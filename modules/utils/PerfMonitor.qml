@@ -19,6 +19,11 @@ Singleton {
     property int hoverTransitionCount: 0
     property int bindingLoopWarnings: 0
 
+    // Repaint rate of the desktop widget layer, sampled once per second. Idle
+    // shells should report a handful of frames per second, not the refresh rate.
+    property int widgetFrames: 0
+    property real widgetFps: 0
+
     property real lastPanelOpenMs: 0
     property real lastSlotLoadMs: 0
     property real maxPanelOpenMs: 0
@@ -68,8 +73,14 @@ Singleton {
         console.warn(root.tag, "binding loop:", source, "count=", root.bindingLoopWarnings);
     }
 
+    function markWidgetFrame() {
+        root.widgetFrames++;
+    }
+
     function report() {
-        console.log(root.tag, "summary: opens=", root.panelOpenCount, "closes=", root.panelCloseCount, "slotLoads=", root.slotLoadCount, "geomRecomputes=", root.geometryRecomputeCount, "hoverTransitions=", root.hoverTransitionCount, "bindingLoops=", root.bindingLoopWarnings);
+        root.widgetFps = root.widgetFrames
+        root.widgetFrames = 0
+        console.log(root.tag, "summary: opens=", root.panelOpenCount, "closes=", root.panelCloseCount, "slotLoads=", root.slotLoadCount, "geomRecomputes=", root.geometryRecomputeCount, "hoverTransitions=", root.hoverTransitionCount, "bindingLoops=", root.bindingLoopWarnings, "widgetFps=", root.widgetFps);
     }
 
     Timer {

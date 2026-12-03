@@ -103,8 +103,12 @@ WidgetHost {
         repeat: true
         running: !root.preview && root.visible
         onTriggered: {
+            const sample = root.targets.slice()
+            const last = root.log.length > 0 ? root.log[root.log.length - 1] : null
+            if (last && last.length === sample.length && !sample.some((v, i) => Math.abs(v - last[i]) > 1e-3))
+                return
             const next = root.log.filter(e => e.length === root.n).slice(-59)
-            next.push(root.targets.slice())
+            next.push(sample)
             root.log = next
         }
     }
@@ -125,36 +129,51 @@ WidgetHost {
     property int frame: 0
     property bool springActive: false
 
+    // The spring restarts only when a value actually moves: the bindings hand back
+    // a fresh array on every evaluation, so a new array alone is not a change.
     function syncShape() {
-        if (root.cur.length !== root.n) {
-            root.cur = root.targets.slice()
-            root.vel = root.targets.map(() => 0)
-            root.ghost = root.ghostTargets.slice()
+        const t = root.targets
+        const g = root.ghostTargets
+        if (root.cur.length !== t.length) {
+            root.cur = t.slice()
+            root.vel = t.map(() => 0)
+            root.ghost = g.slice()
             root.frame++
+            return
         }
-        root.springActive = true
+        for (let i = 0; i < t.length; i++)
+            if (Math.abs((t[i] ?? 0) - root.cur[i]) > 1e-3 || Math.abs((g[i] ?? 0) - root.ghost[i]) > 1e-3) {
+                root.springActive = true
+                return
+            }
     }
     onTargetsChanged: root.syncShape()
     onGhostTargetsChanged: root.syncShape()
 
-    FrameAnimation {
+    // Two spring steps per 32 ms tick: the constants are tuned for a 60 Hz step,
+    // and the silhouette does not need the panel's full refresh rate. Values snap
+    // to their target once they are within a pixel, so the animation always ends.
+    Timer {
         id: spring
+        interval: 32
+        repeat: true
         running: root.visible && root.springActive
         onTriggered: {
             const t = root.targets, g = root.ghostTargets
             const c = root.cur, v = root.vel, gh = root.ghost
-            const steps = Math.max(1, Math.min(4, Math.round(spring.frameTime * 60)))
             let moving = false
-            for (let s = 0; s < steps; s++) {
+            for (let s = 0; s < 2; s++) {
                 for (let i = 0; i < t.length && i < c.length; i++) {
                     v[i] = v[i] * 0.78 + (t[i] - c[i]) * 0.06
                     c[i] += v[i]
-                    gh[i] += (g[i] - gh[i]) * 0.06
+                    gh[i] += (g[i] - gh[i]) * 0.10
+                    if (Math.abs(v[i]) < 2e-3) v[i] = 0
+                    if (Math.abs(t[i] - c[i]) < 2e-3) c[i] = t[i]
+                    if (Math.abs(g[i] - gh[i]) < 2e-2) gh[i] = g[i]
                 }
             }
             for (let i = 0; i < t.length && i < c.length; i++)
-                if (Math.abs(v[i]) > 1e-4 || Math.abs(t[i] - c[i]) > 1e-4 || Math.abs(g[i] - gh[i]) > 1e-3)
-                    moving = true
+                if (v[i] !== 0 || c[i] !== t[i] || gh[i] !== g[i]) moving = true
             root.frame++
             if (!moving)
                 root.springActive = false

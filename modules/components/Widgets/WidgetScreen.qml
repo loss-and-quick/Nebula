@@ -72,8 +72,8 @@ PanelWindow{
             height: widgetScreen.height
             source: WallpaperTheme.wallpaperScreen !== "" ? "file://" + WallpaperTheme.wallpaperScreen : ""
             fillMode: Image.PreserveAspectCrop
-            sourceSize.width: 1280
-            sourceSize.height: 720
+            sourceSize.width: 640
+            sourceSize.height: 360
             asynchronous: true
             cache: false
 
@@ -88,7 +88,7 @@ PanelWindow{
             id: backdropSharp
             width: widgetScreen.width
             height: widgetScreen.height
-            textureSize: Qt.size(1280, 720)
+            textureSize: Qt.size(640, 360)
             sourceItem: backdropRaw
             hideSource: true
             live: true

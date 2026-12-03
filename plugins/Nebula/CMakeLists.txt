@@ -20,6 +20,8 @@ qt_add_qml_module(nebulaplugin
     VERSION     1.0
     PLUGIN_TARGET nebulaplugin
     SOURCES
+        processstats.h
+        processstats.cpp
         systemstats.h
         systemstats.cpp
         keyboardleds.h

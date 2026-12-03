@@ -2,13 +2,13 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import Quickshell
-import Quickshell.Io
+import Nebula
 import QtQuick
 
 Singleton {
     id: root
 
-    property var processes: []
+    property var processes: psProc.processes
 
     property int _procUsers: 0
 
@@ -61,8 +61,6 @@ Singleton {
 
     function retainProcesses() {
         root._procUsers++
-        if (!psProc.running)
-            psProc.running = true
     }
 
     function releaseProcesses() {
@@ -70,49 +68,11 @@ Singleton {
             root._procUsers--
     }
 
-    property int cores: 1
+    property int cores: psProc.cores
 
-    Process {
-        running: true
-        command: ["nproc"]
-        stdout: StdioCollector {
-            onStreamFinished: root.cores = Math.max(1, parseInt(text.trim()) || 1)
-        }
-    }
-
-    Process {
+    ProcessStats {
         id: psProc
-        command: ["top", "-b", "-n", "2", "-d", "0.8", "-w", "512", "-o", "%CPU"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const byName = {}
-                const blocks = text.split(/^top - /m)
-                const last = blocks[blocks.length - 1] ?? ""
-                const lines = last.split("\n")
-                let seen = false
-                for (const line of lines) {
-                    if (!seen) {
-                        seen = /^\s*PID\s+USER/.test(line)
-                        continue
-                    }
-                    const f = line.trim().split(/\s+/)
-                    if (f.length < 12)
-                        continue
-                    const name = f.slice(11).join(" ")
-                    const e = byName[name] ?? (byName[name] = { name: name, cpu: 0, mem: 0 })
-                    e.cpu += parseFloat(f[8].replace(",", ".")) || 0
-                    e.mem += parseFloat(f[9].replace(",", ".")) || 0
-                }
-                root.processes = Object.values(byName).filter(e => e.name !== "top")
-                    .map(e => Object.assign(e, { cpu: e.cpu / root.cores }))
-            }
-        }
-    }
-
-    Timer {
-        interval: 3000
-        repeat: true
         running: root._procUsers > 0
-        onTriggered: if (!psProc.running) psProc.running = true
+        interval: 3000
     }
 }

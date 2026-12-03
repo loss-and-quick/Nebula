@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import Nebula
 
 Singleton {
     id: root
@@ -15,7 +16,7 @@ Singleton {
         const match = root.keymap.match(/\(([^)]{2})\)/)
         return match ? match[1].toUpperCase() : root.keymap.slice(0, 2).toUpperCase()
     }
-    property bool capsLockOn: false
+    readonly property bool capsLockOn: leds.capsLock
 
     function switchNext() {
         Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"])
@@ -47,17 +48,9 @@ Singleton {
         }
     }
 
-    Process {
-        running: true
-        command: ["bash", "-c",
-            "prev=x; while :; do s=0; " +
-            "for f in /sys/class/leds/*::capslock/brightness; do " +
-            "[ -r \"$f\" ] || continue; read -r v < \"$f\"; " +
-            "[ \"$v\" != 0 ] && s=1; done; " +
-            "if [ \"$s\" != \"$prev\" ]; then echo \"$s\"; prev=$s; fi; " +
-            "sleep 0.4; done"]
-        stdout: SplitParser {
-            onRead: data => root.capsLockOn = data.trim() === "1"
-        }
+    KeyboardLeds {
+        id: leds
+        active: true
+        interval: 400
     }
 }

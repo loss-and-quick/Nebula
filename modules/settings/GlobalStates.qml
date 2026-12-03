@@ -180,8 +180,6 @@ Singleton{
     property var widgetBackdrop: null
     property var widgetBackdropSharp: null
     property vector2d widgetScreenSize: Qt.vector2d(Quickshell.screens[0]?.width ?? 0, Quickshell.screens[0]?.height ?? 0)
-    property real desktopCursorX: 0
-    property real desktopCursorY: 0
     property bool desktopCursorActive: false
     readonly property bool notificationCenterOpen: root.notificationCenterCount > 0
     signal panelRequested(string kind)

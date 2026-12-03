@@ -41,10 +41,6 @@ PanelWindow{
     }
 
     HoverHandler {
-        onPointChanged: {
-            GlobalStates.desktopCursorX = point.position.x
-            GlobalStates.desktopCursorY = point.position.y
-        }
         onHoveredChanged: GlobalStates.desktopCursorActive = hovered
     }
 

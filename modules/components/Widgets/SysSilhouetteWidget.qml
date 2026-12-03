@@ -103,12 +103,8 @@ WidgetHost {
         repeat: true
         running: !root.preview && root.visible
         onTriggered: {
-            const sample = root.targets.slice()
-            const last = root.log.length > 0 ? root.log[root.log.length - 1] : null
-            if (last && last.length === sample.length && !sample.some((v, i) => Math.abs(v - last[i]) > 1e-3))
-                return
             const next = root.log.filter(e => e.length === root.n).slice(-59)
-            next.push(sample)
+            next.push(root.targets.slice())
             root.log = next
         }
     }

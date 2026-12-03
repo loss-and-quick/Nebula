@@ -5,9 +5,12 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.modules.utils
+import qs.modules.settings
 
 Singleton {
     id: root
+
+    readonly property bool phoneEnabled: Features.phone
 
     property string deviceId: ""
     property string name: ""
@@ -55,13 +58,14 @@ Singleton {
     signal received(string path)
 
     function refresh() {
+        if (!root.phoneEnabled) return
         if (!stateProc.running)
             stateProc.running = true
         root.refreshNotifications()
     }
 
     function refreshNotifications() {
-        if (!root.ready) {
+        if (!root.phoneEnabled || !root.ready) {
             root.notifications = []
             return
         }
@@ -275,6 +279,7 @@ Singleton {
         property bool again: false
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.phoneEnabled) return
                 const seen = Object.assign({}, root._firstSeen)
                 const now = Date.now()
                 const fresh = []
@@ -327,6 +332,7 @@ Singleton {
     }
 
     function lookAgain() {
+        if (!root.phoneEnabled) return
         root.looking = true
         Quickshell.execDetached(["kdeconnect-cli", "--refresh"])
         lookTimer.restart()
@@ -601,6 +607,7 @@ Singleton {
         command: ["bash", Quickshell.shellDir + "/scripts/kdeconnect_state.sh"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.phoneEnabled) return
                 const rows = text.split("\n").filter(l => l !== "").map(l => {
                     const f = l.split("\t")
                     return { id: f[0], name: f[1], type: f[2], reachable: f[3] === "true", pair: parseInt(f[4]) || 0,
@@ -629,7 +636,7 @@ Singleton {
 
     Process {
         id: dirProc
-        running: true
+        running: root.phoneEnabled
         command: ["xdg-user-dir", "DOWNLOAD"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -639,14 +646,33 @@ Singleton {
         }
     }
 
+    function _syncPhoneActivity() {
+        if (root.phoneEnabled) {
+            if (!monitor.running) monitor.running = true
+        } else {
+            restartMonitor.stop()
+            monitor.running = false
+            monitor.pending = ""
+            monitor.args = []
+            stateProc.running = false
+            notifProc.again = false
+            notifProc.running = false
+            root.notifications = []
+        }
+    }
+
+    onPhoneEnabledChanged: root._syncPhoneActivity()
+    Component.onCompleted: root._syncPhoneActivity()
+
     Process {
         id: monitor
-        running: true
+        running: false
         command: ["dbus-monitor", "--session", "type='signal',path_namespace='/modules/kdeconnect'"]
         property string pending: ""
         property var args: []
         stdout: SplitParser {
             onRead: line => {
+                if (!root.phoneEnabled) return
                 const m = /member=(\w+)/.exec(line)
                 if (m) {
                     if (m[1] === "unmounted" && line.indexOf("/sftp") >= 0) {
@@ -681,13 +707,13 @@ Singleton {
                 }
             }
         }
-        onExited: restartMonitor.restart()
+        onExited: if (root.phoneEnabled) restartMonitor.restart()
     }
 
     Timer {
         id: restartMonitor
         interval: 5000
-        onTriggered: monitor.running = true
+        onTriggered: if (root.phoneEnabled) monitor.running = true
     }
 
     Timer {
@@ -707,7 +733,7 @@ Singleton {
 
     Timer {
         interval: root.reachable ? 60000 : 120000
-        running: true
+        running: root.phoneEnabled
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()

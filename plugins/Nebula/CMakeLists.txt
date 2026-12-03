@@ -38,6 +38,8 @@ qt_add_qml_module(nebulaplugin
         cuttext.cpp
         silhouettegeometry.h
         silhouettegeometry.cpp
+        historyring.h
+        historyring.cpp
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Nebula
 )
 

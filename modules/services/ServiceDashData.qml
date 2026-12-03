@@ -13,13 +13,20 @@ Singleton {
     property int _procUsers: 0
 
     readonly property int historyPoints: 40
-    property var cpuHist: []
-    property var memHist: []
-    property var gpuHist: []
-    property var tempHist: []
-    property var netDownHist: []
-    property var netUpHist: []
+    readonly property var cpuHist: cpuSamples.values
+    readonly property var memHist: memSamples.values
+    readonly property var gpuHist: gpuSamples.values
+    readonly property var tempHist: tempSamples.values
+    readonly property var netDownHist: netDownSamples.values
+    readonly property var netUpHist: netUpSamples.values
     property int _sysUsers: 0
+
+    HistoryRing { id: cpuSamples; capacity: root.historyPoints }
+    HistoryRing { id: memSamples; capacity: root.historyPoints }
+    HistoryRing { id: gpuSamples; capacity: root.historyPoints }
+    HistoryRing { id: tempSamples; capacity: root.historyPoints }
+    HistoryRing { id: netDownSamples; capacity: root.historyPoints }
+    HistoryRing { id: netUpSamples; capacity: root.historyPoints }
 
     function retainSystem() {
         if (root._sysUsers++ === 0)
@@ -31,22 +38,16 @@ Singleton {
             ServiceSystemInfo.release()
     }
 
-    function _push(list, v) {
-        const out = list.length >= root.historyPoints ? list.slice(list.length - root.historyPoints + 1) : list.slice()
-        out.push(v)
-        return out
-    }
-
     Timer {
         interval: 4000
         repeat: true
         running: root._sysUsers > 0
         triggeredOnStart: true
         onTriggered: {
-            root.cpuHist = root._push(root.cpuHist, ServiceSystemInfo.cpuUsage)
-            root.memHist = root._push(root.memHist, ServiceSystemInfo.memUsage)
-            root.gpuHist = root._push(root.gpuHist, ServiceSystemInfo.gpuUsage)
-            root.tempHist = root._push(root.tempHist, ServiceSystemInfo.cpuTemp)
+            cpuSamples.push(ServiceSystemInfo.cpuUsage)
+            memSamples.push(ServiceSystemInfo.memUsage)
+            gpuSamples.push(ServiceSystemInfo.gpuUsage)
+            tempSamples.push(ServiceSystemInfo.cpuTemp)
         }
     }
 
@@ -54,8 +55,8 @@ Singleton {
         target: ServiceSystemInfo
         enabled: root._sysUsers > 0
         function onNetSampled() {
-            root.netDownHist = root._push(root.netDownHist, ServiceSystemInfo.netDownloadBps)
-            root.netUpHist = root._push(root.netUpHist, ServiceSystemInfo.netUploadBps)
+            netDownSamples.push(ServiceSystemInfo.netDownloadBps)
+            netUpSamples.push(ServiceSystemInfo.netUploadBps)
         }
     }
 

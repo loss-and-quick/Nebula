@@ -64,10 +64,10 @@ Singleton{
     readonly property var availableProfiles: root.rawProfileList.map((p, i) => root.profileEntry(p, i))
     readonly property var currentProfileEntry: root.availableProfiles.find(p => p.profileKey === root.activeProfileKey || p.id === root.powerProfile) ?? root.profileEntry("balanced", 1)
 
-    property string activeProfileKey: "balanced"
-    property int powerProfile: 1
+    property string activeProfileKey: ["power-saver", "balanced", "performance"][PowerProfiles.profile] ?? "balanced"
+    property int powerProfile: PowerProfiles.profile
     property string powerProfileIcon: root.currentProfileEntry.icon
-    readonly property bool hasPerformanceProfile: root.rawProfileList.includes("performance")
+    readonly property bool hasPerformanceProfile: PowerProfiles.hasPerformanceProfile
 
     property bool ppdAvailable: false
 
@@ -82,7 +82,7 @@ Singleton{
                 applicationId: h.applicationId ?? "",
                 profile: h.profile,
                 reason: h.reason ?? "",
-                profileName: root.powerProfiles[h.profile]?.name ?? "Unknown"
+                profileName: root.profileMetadata[["power-saver", "balanced", "performance"][h.profile]]?.name ?? "Unknown"
             });
         }
         return out;
@@ -123,15 +123,6 @@ Singleton{
                         matches.push(pm[1]);
                     if (matches.length > 0)
                         root.rawProfileList = matches;
-
-                    const activeMatch = actStr.match(/"([^"]+)"/);
-                    if (activeMatch && activeMatch[1]) {
-                        const key = activeMatch[1];
-                        root.activeProfileKey = key;
-                        const entry = root.profileMetadata[key];
-                        if (entry)
-                            root.powerProfile = entry.id;
-                    }
                 }
             }
         }
@@ -143,34 +134,8 @@ Singleton{
 
     Process {
         id: setProfileProc
-        onExited: {
-            ppdCheck.running = true;
-        }
     }
 
-    Timer {
-        interval: 10000
-        repeat: true
-        running: true
-        onTriggered: ppdCheck.running = true
-    }
-
-    Connections {
-        target: PowerProfiles
-        ignoreUnknownSignals: true
-        function onProfileChanged() {
-            root.ppdAvailable = true;
-            root.powerProfile = PowerProfiles.profile;
-        }
-        function onHasPerformanceProfileChanged() {
-            root.ppdAvailable = true;
-            if (PowerProfiles.hasPerformanceProfile)
-                root.hasPerformanceProfile = true;
-        }
-        function onHoldsChanged() {
-            root.ppdAvailable = true;
-        }
-    } 
     property real powerLevel: UPower.displayDevice.percentage
     property bool isCharging: UPowerDeviceState.Charging === UPower.displayDevice.state
     property real health: 0
@@ -229,21 +194,13 @@ Singleton{
             key = found ? found.profileKey : (value === 0 ? "power-saver" : value === 2 ? "performance" : "balanced");
         }
 
-        root.activeProfileKey = key;
         const entry = root.profileMetadata[key];
-        if (entry)
-            root.powerProfile = entry.id;
-
-        try {
-            if (entry)
-                PowerProfiles.profile = entry.id;
-        } catch (e) {}
-
-        setProfileProc.command = ["sh", "-c",
-            "busctl set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s " + key + " 2>/dev/null || " +
-            "busctl set-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile s " + key + " 2>/dev/null"
-        ];
-        setProfileProc.running = true;
+        if (entry && entry.id <= 2) {
+            PowerProfiles.profile = entry.id;
+        } else if (root.rawProfileList.includes(key)) {
+            setProfileProc.command = ["sh", "-c", "busctl set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s \"$1\" || busctl set-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile s \"$1\"", "sh", key];
+            setProfileProc.running = true;
+        }
     }
 
     function formatBatteryDuration(seconds) {
